@@ -33,7 +33,7 @@ const BUTTONS = [
   k("MENU", "SET UP", "", 3, 1, 1, 1, 8, 0x08),
   k("UP", "", "", 4.5, 1.0, 1.0, 0.7, 8, 0x02),
   k("ALPHA", "A-LOCK", "", 0, 2, 1, 1, 7, 0x40),
-  k("x²", "√", "", 1, 2, 1, 1, 7, 0x20),
+  k("χ²", "√", "", 1, 2, 1, 1, 7, 0x20),
   k("^", "ˣ√", "θ", 2, 2, 1, 1, 7, 0x10),
   k("EXIT", "QUIT", "", 3, 2, 1, 1, 7, 0x08),
   k("LEFT", "", "", 4.0, 1.7, 1.0, 0.7, 8, 0x04),
@@ -48,7 +48,7 @@ const BUTTONS = [
   k("a b/c", "d/c", "G", 0, 4, 1, 1, 5, 0x40),
   k("F↔D", "", "H", 1, 4, 1, 1, 5, 0x20),
   k("(", "", "I", 2, 4, 1, 1, 5, 0x10),
-  k(")", "x⁻¹", "J", 3, 4, 1, 1, 5, 0x08),
+  k(")", "χ⁻¹", "J", 3, 4, 1, 1, 5, 0x08),
   k(",", "", "K", 4, 4, 1, 1, 5, 0x04),
   k("→", "", "L", 5, 4, 1, 1, 5, 0x02),
   // Bottom four rows: five equal columns spanning the full keypad width.
@@ -74,8 +74,14 @@ const BUTTONS = [
   k("EXE", "↵", "", 4.8, 8, 1.2, 1, 1, 0x04),
 ];
 
-// Labels that should use a math italic face (curvy x/e, radicals).
-const MATH_LABELS = new Set(["x²", "x⁻¹", "eˣ", "10ˣ", "ˣ√", "√"]);
+// Small non-letter labels that can use more of their key.
+const LARGE_GLYPHS = new Set([
+  "→", "(", ")", ",", ".", "-", "+", "*", "/", "^", "(-)",
+  "χ²", "χ⁻¹", "√", "ˣ√", "F↔D",
+]);
+
+// Very small glyphs get another size step so they stay readable.
+const TINY_GLYPHS = new Set(["-", ".", ",", "+", "*", "^"]);
 
 const canvas = document.getElementById("lcd");
 const keypadEl = document.getElementById("keypad");
@@ -313,6 +319,9 @@ function buildKeypad() {
     el.className = "key";
     if (b.label === "SHIFT") el.classList.add("key-shift");
     if (b.label === "ALPHA") el.classList.add("key-alpha");
+    if (b.y >= 5) el.classList.add("row-bottom");
+    if (LARGE_GLYPHS.has(b.label)) el.classList.add("glyph");
+    if (TINY_GLYPHS.has(b.label)) el.classList.add("tiny-glyph");
     el.style.left = `${(b.x / 6) * 100}%`;
     el.style.top = `${(b.y / 9) * 100}%`;
     el.style.width = `${(b.w / 6) * 100}%`;
@@ -327,18 +336,17 @@ function buildKeypad() {
     } else {
       primary.textContent = b.label;
     }
-    if (MATH_LABELS.has(b.label)) primary.classList.add("math");
     el.append(primary);
     if (b.shift) {
       const s = document.createElement("span");
       s.className = "shift";
       if (b.label === "a b/c" && b.shift === "d/c") {
+        s.classList.add("frac");
         s.innerHTML =
           '<span class="frac"><span class="num">d</span><span class="slash">⁄</span><span class="den">c</span></span>';
       } else {
         s.textContent = b.shift;
       }
-      if (MATH_LABELS.has(b.shift)) s.classList.add("math");
       el.append(s);
     }
     if (b.alpha) {

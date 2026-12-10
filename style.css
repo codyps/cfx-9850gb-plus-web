@@ -129,6 +129,11 @@ canvas#lcd {
 .key:hover { background-color: var(--btn-hover); }
 .key.pressed { background-color: var(--press); }
 
+/* The bottom four rows have five wider columns, so their labels can grow. */
+.key.row-bottom {
+  font-size: clamp(16px, 5.2cqw, 34px);
+}
+
 .key .primary {
   position: relative;
   top: 0.2em;
@@ -137,6 +142,17 @@ canvas#lcd {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: clip;
+}
+
+/* Glyph-only labels have no ascenders/descenders to reserve room for. */
+.key.glyph .primary {
+  top: 0;
+  font-size: 1.2em;
+  font-weight: 500;
+}
+
+.key.tiny-glyph .primary {
+  font-size: 1.45em;
 }
 
 .key .shift,
@@ -152,12 +168,10 @@ canvas#lcd {
 .key .shift { left: 6px; color: var(--shift); }
 .key .alpha { right: 6px; color: var(--alpha); }
 
-/* Curvy mathematical x/e and radicals. */
-.key .math {
-  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math",
-    "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 600;
+/* The d/c legend is a small fraction; give it a little more room. */
+.key .shift.frac {
+  top: 3px;
+  font-size: clamp(12px, 3.6cqw, 24px);
 }
 
 /* Diagonal fractions for a b/c and d/c. */
