@@ -129,6 +129,8 @@ canvas#lcd {
 .key.pressed { background-color: var(--press); }
 
 .key .primary {
+  position: relative;
+  top: 0.15em;
   display: block;
   max-width: 100%;
   overflow: hidden;
@@ -139,8 +141,8 @@ canvas#lcd {
 .key .shift,
 .key .alpha {
   position: absolute;
-  bottom: 3px;
-  font-size: clamp(8px, 1.7cqw, 12px);
+  top: 3px;
+  font-size: clamp(10px, 2.4cqw, 16px);
   font-weight: 600;
   line-height: 1;
   pointer-events: none;
@@ -148,6 +150,24 @@ canvas#lcd {
 
 .key .shift { left: 6px; color: var(--shift); }
 .key .alpha { right: 6px; color: var(--alpha); }
+
+/* The calculator's SHIFT and ALPHA keys carry their own colours. */
+.key.key-shift {
+  background-color: var(--shift);
+  box-shadow: inset 0 0 0 2px #c97a2a;
+}
+.key.key-shift .primary { color: #241306; }
+.key.key-shift:hover { background-color: #ffb05e; }
+.key.key-shift.pressed { background-color: #e07f1f; }
+
+.key.key-alpha {
+  background-color: var(--alpha);
+  box-shadow: inset 0 0 0 2px #d04a5a;
+}
+.key.key-alpha .primary { color: #2a0a0e; }
+.key.key-alpha .shift { color: #4a1018; }
+.key.key-alpha:hover { background-color: #ff8490; }
+.key.key-alpha.pressed { background-color: #d94c5c; }
 
 /* Edit-mode switch in the bar, not in the keypad. */
 .switch {

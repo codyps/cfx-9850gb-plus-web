@@ -308,6 +308,8 @@ function buildKeypad() {
     const el = document.createElement("button");
     el.type = "button";
     el.className = "key";
+    if (b.label === "SHIFT") el.classList.add("key-shift");
+    if (b.label === "ALPHA") el.classList.add("key-alpha");
     el.style.left = `${(b.x / 6) * 100}%`;
     el.style.top = `${(b.y / 9) * 100}%`;
     el.style.width = `${(b.w / 6) * 100}%`;
