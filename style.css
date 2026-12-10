@@ -32,22 +32,22 @@ html, body {
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .screen-bar {
   flex: 0 0 auto;
-  height: 44px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 0 2px;
 }
 
 .model {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -59,24 +59,25 @@ html, body {
 .bar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 0 0 auto;
 }
 
 .icon-button {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--panel);
   color: var(--text);
-  font-size: 22px;
+  font-size: 18px;
   cursor: pointer;
 }
+.icon-button svg { width: 18px; height: 18px; }
 .icon-button:hover { background: #222a35; }
 
 .screen-wrap {
@@ -192,10 +193,10 @@ canvas#lcd {
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 0;
+  gap: 6px;
+  padding: 8px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
   cursor: pointer;
   user-select: none;
 }
@@ -209,8 +210,8 @@ canvas#lcd {
 
 .switch .slider {
   position: relative;
-  width: 38px;
-  height: 20px;
+  width: 28px;
+  height: 15px;
   border-radius: 999px;
   background: #2a3442;
   border: 1px solid var(--border);
@@ -220,10 +221,10 @@ canvas#lcd {
 .switch .slider::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
+  top: 1px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: var(--muted);
   transition: transform 0.15s, background 0.15s;
@@ -235,7 +236,7 @@ canvas#lcd {
 }
 
 .switch input:checked + .slider::after {
-  transform: translateX(18px);
+  transform: translateX(13px);
   background: #fff;
 }
 
@@ -399,10 +400,15 @@ canvas#lcd {
   line-height: 1.5;
 }
 
-.help summary {
-  cursor: pointer;
+.help h3 {
+  margin: 0 0 4px;
   color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
 }
+
+.help p { margin: 0 0 8px; }
+.help p:last-child { margin-bottom: 0; }
 
 .help b { color: var(--text); }
 
