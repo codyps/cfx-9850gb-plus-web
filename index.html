@@ -19,21 +19,29 @@
         </label>
         <button id="reset" type="button" disabled>Reset</button>
         <button id="clear" type="button" title="Forget the ROMs saved in this browser">Forget ROMs</button>
+        <label class="switch" title="Edit mode: letters and Space auto-press ALPHA">
+          <input id="edit-toggle" type="checkbox">
+          <span class="slider" aria-hidden="true"></span>
+          <span class="switch-text">Edit</span>
+        </label>
       </div>
     </header>
 
     <p id="status" class="status">Choose your CPU ROM (32 KB) and calculator ROM (512 KB or 1 MB).</p>
 
-    <section class="screen-wrap">
-      <canvas id="lcd" width="128" height="64" aria-label="calculator screen"></canvas>
-    </section>
+    <section class="device">
+      <section class="screen-wrap">
+        <canvas id="lcd" width="128" height="64" aria-label="calculator screen"></canvas>
+      </section>
 
-    <section id="keypad" class="keypad" aria-label="calculator keypad"></section>
+      <section id="keypad" class="keypad" aria-label="calculator keypad"></section>
+    </section>
 
     <footer class="help">
       <p>Click the page, then use the keyboard. <b>Tab</b> = MENU, <b>Enter</b> = EXE,
-      <b>F9</b> = edit mode. <b>Shift</b> makes <code>^ * ( )</code>;
-      <b>Alt</b> or <b>RightCtrl</b> = calculator SHIFT; <b>CapsLock</b> = ALPHA.</p>
+      <b>F9</b> or the <b>Edit</b> switch toggles edit mode. <b>Shift</b> makes
+      <code>^ * ( )</code>; <b>Alt</b> or <b>RightCtrl</b> = calculator SHIFT;
+      <b>CapsLock</b> = ALPHA.</p>
       <p>ROMs are read from your computer and never uploaded; they are remembered
       in this browser only. The calculator's ALPHA characters are uppercase.</p>
     </footer>

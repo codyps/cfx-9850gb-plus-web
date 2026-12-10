@@ -80,6 +80,7 @@ const cpuInput = document.getElementById("cpu-rom");
 const mainInput = document.getElementById("main-rom");
 const resetBtn = document.getElementById("reset");
 const clearBtn = document.getElementById("clear");
+const editToggle = document.getElementById("edit-toggle");
 
 let emu = null;
 let running = false;
@@ -94,7 +95,6 @@ let taps = [];
 let editMode = false;
 let lastMatrix = new Uint8Array(12);
 let buttonEls = [];
-let editBtn = null;
 let cpuBytes = null;
 let mainBytes = null;
 
@@ -224,10 +224,14 @@ function enqueueAlpha(index, bit) {
   );
 }
 
-function toggleEdit() {
-  editMode = !editMode;
+function setEditMode(on) {
+  editMode = on;
   if (!editMode) taps.length = 0;
-  editBtn?.classList.toggle("on", editMode);
+  if (editToggle) editToggle.checked = editMode;
+}
+
+function toggleEdit() {
+  setEditMode(!editMode);
 }
 
 // --- emulator loop ---------------------------------------------------------
@@ -325,22 +329,6 @@ function buildKeypad() {
     buttonEls.push(el);
     keypadEl.append(el);
   });
-
-  editBtn = document.createElement("button");
-  editBtn.type = "button";
-  editBtn.id = "edit";
-  editBtn.className = "key edit";
-  editBtn.style.left = "83.3333%";
-  editBtn.style.top = "55.5556%";
-  editBtn.style.width = "16.6667%";
-  editBtn.style.height = "22.2222%";
-  editBtn.innerHTML = '<span class="primary">EDIT</span>';
-  editBtn.setAttribute("aria-label", "edit mode");
-  editBtn.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    toggleEdit();
-  });
-  keypadEl.append(editBtn);
 }
 
 // --- ROM loading and persistence ------------------------------------------
@@ -366,8 +354,7 @@ function start(cpu, main, label) {
   held.clear();
   activePointers.clear();
   taps.length = 0;
-  editMode = false;
-  editBtn?.classList.remove("on");
+  setEditMode(false);
   lastMatrix = new Uint8Array(12);
   fb.fill(0);
   cpuBytes = cpu;
@@ -397,8 +384,7 @@ function stop() {
   held.clear();
   activePointers.clear();
   taps.length = 0;
-  editMode = false;
-  editBtn?.classList.remove("on");
+  setEditMode(false);
   lastMatrix = new Uint8Array(12);
   fb.fill(0);
   render();
@@ -514,6 +500,7 @@ async function boot() {
     stop();
     setStatus("Saved ROMs forgotten. Choose both ROMs to start again.");
   });
+  editToggle.addEventListener("change", () => setEditMode(editToggle.checked));
 
   window.addEventListener("keydown", (e) => {
     if (!emu) return;
