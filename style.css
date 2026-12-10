@@ -1,0 +1,197 @@
+:root {
+  --bg: #0c0e13;
+  --panel: #181c22;
+  --btn: #303844;
+  --btn-hover: #455060;
+  --press: #c87a30;
+  --border: #586474;
+  --text: #e6edf5;
+  --shift: #ff9c3a;
+  --alpha: #ff6a78;
+  --muted: #8a96a8;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at 50% 0%, #1a2130 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 18px clamp(10px, 2vw, 24px) 40px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+h1 span {
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.roms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.roms label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+input[type="file"] {
+  max-width: 210px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+button {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover { background: #222a35; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+.status {
+  margin: 8px 0 12px;
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status.error { color: #ff8080; }
+
+.screen-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  background: #090b0f;
+  border: 1px solid #1f2733;
+  border-radius: 14px;
+}
+
+canvas#lcd {
+  display: block;
+  width: min(100%, 480px);
+  aspect-ratio: 2 / 1;
+  image-rendering: pixelated;
+  background: #bbddaa;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #2a3442, 0 8px 30px #0008;
+}
+
+.keypad {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 46vh, 520px);
+  margin-top: 14px;
+  background: var(--panel);
+  border: 1px solid #232b37;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.key {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 4px solid transparent;
+  background: var(--btn);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 2px var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: 600 clamp(11px, 1.45vw, 19px) / 1 ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.key:hover { background-color: var(--btn-hover); }
+.key.pressed { background-color: var(--press); }
+
+.key .primary {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.key .shift,
+.key .alpha {
+  position: absolute;
+  bottom: 3px;
+  font-size: clamp(7px, 0.8vw, 11px);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.key .shift { left: 6px; color: var(--shift); }
+.key .alpha { right: 6px; color: var(--alpha); }
+
+.key.edit .primary { letter-spacing: 0.04em; }
+.key.edit.on { background-color: var(--press); }
+
+.help {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.help b { color: var(--text); }
+.help code {
+  background: #1b222c;
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .toolbar { align-items: flex-start; }
+  .roms { width: 100%; }
+  .keypad { height: 72vh; min-height: 420px; }
+  .key {
+    border-width: 3px;
+    border-radius: 6px;
+    font-size: clamp(10px, 2.6vw, 16px);
+  }
+}

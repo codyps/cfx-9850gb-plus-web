@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hcd62121 — CFX-9850 emulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="toolbar">
+      <h1>hcd62121 <span>CFX-9850G / GB Plus</span></h1>
+      <div class="roms">
+        <label>CPU ROM
+          <input id="cpu-rom" type="file" accept=".bin,.rom">
+        </label>
+        <label>Calculator ROM
+          <input id="main-rom" type="file" accept=".bin,.lsi2,.rom">
+        </label>
+        <button id="reset" type="button" disabled>Reset</button>
+        <button id="clear" type="button" title="Forget the ROMs saved in this browser">Forget ROMs</button>
+      </div>
+    </header>
+
+    <p id="status" class="status">Choose your CPU ROM (32 KB) and calculator ROM (512 KB or 1 MB).</p>
+
+    <section class="screen-wrap">
+      <canvas id="lcd" width="128" height="64" aria-label="calculator screen"></canvas>
+    </section>
+
+    <section id="keypad" class="keypad" aria-label="calculator keypad"></section>
+
+    <footer class="help">
+      <p>Click the page, then use the keyboard. <b>Tab</b> = MENU, <b>Enter</b> = EXE,
+      <b>F9</b> = edit mode. <b>Shift</b> makes <code>^ * ( )</code>;
+      <b>Alt</b> or <b>RightCtrl</b> = calculator SHIFT; <b>CapsLock</b> = ALPHA.</p>
+      <p>ROMs are read from your computer and never uploaded; they are remembered
+      in this browser only. The calculator's ALPHA characters are uppercase.</p>
+    </footer>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
