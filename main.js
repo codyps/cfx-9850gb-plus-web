@@ -45,12 +45,12 @@ const BUTTONS = [
   k("SIN", "SIN-1", "D", 3, 3, 1, 1, 6, 0x08),
   k("COS", "COS-1", "E", 4, 3, 1, 1, 6, 0x04),
   k("TAN", "TAN-1", "F", 5, 3, 1, 1, 6, 0x02),
-  k("A/B", "D/C", "G", 0, 4, 1, 1, 5, 0x40),
-  k("F/D", "", "H", 1, 4, 1, 1, 5, 0x20),
+  k("a b/c", "d/c", "G", 0, 4, 1, 1, 5, 0x40),
+  k("F↔D", "", "H", 1, 4, 1, 1, 5, 0x20),
   k("(", "", "I", 2, 4, 1, 1, 5, 0x10),
   k(")", "", "J", 3, 4, 1, 1, 5, 0x08),
   k(",", "", "K", 4, 4, 1, 1, 5, 0x04),
-  k("->", "", "L", 5, 4, 1, 1, 5, 0x02),
+  k("→", "", "L", 5, 4, 1, 1, 5, 0x02),
   // Bottom four rows: five equal columns spanning the full keypad width.
   k("7", "", "M", 0, 5, 1.2, 1, 4, 0x40),
   k("8", "", "N", 1.2, 5, 1.2, 1, 4, 0x20),
@@ -71,7 +71,7 @@ const BUTTONS = [
   k(".", "SPACE", "", 1.2, 8, 1.2, 1, 1, 0x20),
   k("EXP", "π", "", 2.4, 8, 1.2, 1, 1, 0x10),
   k("(-)", "ANS", "", 3.6, 8, 1.2, 1, 1, 0x08),
-  k("EXE", "", "", 4.8, 8, 1.2, 1, 1, 0x04),
+  k("EXE", "↵", "", 4.8, 8, 1.2, 1, 1, 0x04),
 ];
 
 const canvas = document.getElementById("lcd");
@@ -318,12 +318,22 @@ function buildKeypad() {
 
     const primary = document.createElement("span");
     primary.className = "primary";
-    primary.textContent = b.label;
+    if (b.label === "a b/c") {
+      primary.innerHTML =
+        'a <span class="frac"><span class="num">b</span><span class="slash">⁄</span><span class="den">c</span></span>';
+    } else {
+      primary.textContent = b.label;
+    }
     el.append(primary);
     if (b.shift) {
       const s = document.createElement("span");
       s.className = "shift";
-      s.textContent = b.shift;
+      if (b.label === "a b/c" && b.shift === "d/c") {
+        s.innerHTML =
+          '<span class="frac"><span class="num">d</span><span class="slash">⁄</span><span class="den">c</span></span>';
+      } else {
+        s.textContent = b.shift;
+      }
       el.append(s);
     }
     if (b.alpha) {
