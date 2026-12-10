@@ -48,7 +48,7 @@ const BUTTONS = [
   k("a b/c", "d/c", "G", 0, 4, 1, 1, 5, 0x40),
   k("F↔D", "", "H", 1, 4, 1, 1, 5, 0x20),
   k("(", "", "I", 2, 4, 1, 1, 5, 0x10),
-  k(")", "", "J", 3, 4, 1, 1, 5, 0x08),
+  k(")", "x⁻¹", "J", 3, 4, 1, 1, 5, 0x08),
   k(",", "", "K", 4, 4, 1, 1, 5, 0x04),
   k("→", "", "L", 5, 4, 1, 1, 5, 0x02),
   // Bottom four rows: five equal columns spanning the full keypad width.
@@ -73,6 +73,9 @@ const BUTTONS = [
   k("(-)", "ANS", "", 3.6, 8, 1.2, 1, 1, 0x08),
   k("EXE", "↵", "", 4.8, 8, 1.2, 1, 1, 0x04),
 ];
+
+// Labels that should use a math italic face (curvy x/e, radicals).
+const MATH_LABELS = new Set(["x²", "x⁻¹", "eˣ", "10ˣ", "ˣ√", "√"]);
 
 const canvas = document.getElementById("lcd");
 const keypadEl = document.getElementById("keypad");
@@ -324,6 +327,7 @@ function buildKeypad() {
     } else {
       primary.textContent = b.label;
     }
+    if (MATH_LABELS.has(b.label)) primary.classList.add("math");
     el.append(primary);
     if (b.shift) {
       const s = document.createElement("span");
@@ -334,6 +338,7 @@ function buildKeypad() {
       } else {
         s.textContent = b.shift;
       }
+      if (MATH_LABELS.has(b.shift)) s.classList.add("math");
       el.append(s);
     }
     if (b.alpha) {
