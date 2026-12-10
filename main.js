@@ -81,6 +81,14 @@ const mainInput = document.getElementById("main-rom");
 const resetBtn = document.getElementById("reset");
 const clearBtn = document.getElementById("clear");
 const editToggle = document.getElementById("edit-toggle");
+const setupEl = document.getElementById("setup");
+const dropzone = document.getElementById("dropzone");
+const menuEl = document.getElementById("menu");
+const menuButton = document.getElementById("menu-button");
+const menuClose = document.getElementById("menu-close");
+const chooseBtn = document.getElementById("choose");
+const setupClose = document.getElementById("setup-close");
+const modelEl = document.getElementById("model");
 
 let emu = null;
 let running = false;
@@ -117,9 +125,19 @@ const LETTERS = new Set(
   Array.from({ length: 26 }, (_, i) => `Key${String.fromCharCode(65 + i)}`),
 );
 
+function showSetup() {
+  setupEl.hidden = false;
+}
+
+function hideSetup() {
+  setupEl.hidden = true;
+}
+
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
   statusEl.classList.toggle("error", isError);
+  statusEl.hidden = text === "";
+  if (isError) showSetup();
 }
 
 // --- keyboard matrix -------------------------------------------------------
@@ -344,7 +362,7 @@ function validate(cpu, main) {
   }
 }
 
-function start(cpu, main, label) {
+function start(cpu, main) {
   validate(cpu, main);
   if (emu) {
     emu.free();
@@ -359,7 +377,10 @@ function start(cpu, main, label) {
   fb.fill(0);
   cpuBytes = cpu;
   mainBytes = main;
-  setStatus(`Running ${emu.model()} — ${label}.`);
+  modelEl.textContent = emu.model();
+  hideSetup();
+  if (menuEl.open) menuEl.close();
+  setStatus("");
   resetBtn.disabled = false;
   saveRoms(cpu, main);
   if (!running) {
@@ -388,6 +409,9 @@ function stop() {
   lastMatrix = new Uint8Array(12);
   fb.fill(0);
   render();
+  showSetup();
+  if (menuEl.open) menuEl.close();
+  setStatus("Saved ROMs forgotten. Choose both ROMs to start again.");
 }
 
 // Minimal IndexedDB cache so the user does not reselect the ROMs each visit.
@@ -456,10 +480,45 @@ async function onFilesChanged() {
       mainBytes = new Uint8Array(await mainInput.files[0].arrayBuffer());
     }
     if (cpuBytes && mainBytes) {
-      start(cpuBytes, mainBytes, "loaded from files");
+      start(cpuBytes, mainBytes);
     } else {
       setStatus("Choose both the CPU ROM and the calculator ROM.");
     }
+  } catch (e) {
+    setStatus(e.message, true);
+  }
+}
+
+async function onDropped(files) {
+  try {
+    let cpu = cpuBytes;
+    let main = mainBytes;
+    const bad = [];
+    for (const file of files) {
+      const data = new Uint8Array(await file.arrayBuffer());
+      if (data.length === 0x8000) {
+        cpu = data;
+      } else if (data.length === 0x80000 || data.length === 0x100000) {
+        main = data;
+      } else {
+        bad.push(`${file.name} (${data.length} bytes)`);
+      }
+    }
+    if (bad.length) {
+      setStatus(
+        `Unexpected file size: ${bad.join(", ")}. The CPU ROM is 32 KB; the calculator ROM is 512 KB or 1 MB.`,
+        true,
+      );
+      return;
+    }
+    if (!cpu || !main) {
+      showSetup();
+      setStatus("Drop both the CPU ROM (32 KB) and the calculator ROM (512 KB or 1 MB).");
+      return;
+    }
+    cpuBytes = cpu;
+    mainBytes = main;
+    start(cpu, main);
   } catch (e) {
     setStatus(e.message, true);
   }
@@ -489,7 +548,7 @@ async function boot() {
   resetBtn.addEventListener("click", () => {
     if (cpuBytes && mainBytes) {
       try {
-        start(cpuBytes, mainBytes, "reset");
+        start(cpuBytes, mainBytes);
       } catch (e) {
         setStatus(e.message, true);
       }
@@ -498,12 +557,47 @@ async function boot() {
   clearBtn.addEventListener("click", async () => {
     try { await idbClear(); } catch { /* ignore */ }
     stop();
-    setStatus("Saved ROMs forgotten. Choose both ROMs to start again.");
   });
   editToggle.addEventListener("change", () => setEditMode(editToggle.checked));
 
+  menuButton.addEventListener("click", () => menuEl.showModal());
+  menuClose.addEventListener("click", () => menuEl.close());
+  menuEl.addEventListener("click", (e) => {
+    if (e.target === menuEl) menuEl.close();
+  });
+  chooseBtn.addEventListener("click", () => {
+    menuEl.close();
+    showSetup();
+    setStatus("Choose your CPU ROM (32 KB) and calculator ROM (512 KB or 1 MB).");
+  });
+  setupClose.addEventListener("click", () => {
+    hideSetup();
+    setStatus("");
+  });
+
+  // Drag and drop anywhere; classify the files by size.
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => {
+    e.preventDefault();
+    dragDepth++;
+    if (!setupEl.hidden) dropzone.classList.add("dragging");
+  });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("dragleave", (e) => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropzone.classList.remove("dragging");
+  });
+  window.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    dropzone.classList.remove("dragging");
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (files.length) await onDropped(files);
+  });
+
   window.addEventListener("keydown", (e) => {
-    if (!emu) return;
+    if (menuEl.open || !setupEl.hidden || !emu) return;
     if (e.code === "F9" && !e.repeat) {
       e.preventDefault();
       toggleEdit();
@@ -533,9 +627,8 @@ async function boot() {
   const romUrl = params.get("rom");
   if (cpuUrl && romUrl) {
     try {
-      setStatus("Loading ROMs from the URL…");
       const [cpu, main] = await Promise.all([fetchArray(cpuUrl), fetchArray(romUrl)]);
-      start(cpu, main, "loaded from URL");
+      start(cpu, main);
       return;
     } catch (e) {
       setStatus(`Could not load the URL ROMs: ${e.message}`, true);
@@ -547,7 +640,6 @@ async function boot() {
   // dumps in roms/ and have the page start without a file picker.
   let bundled = null;
   try {
-    setStatus("Looking for roms/hcd62121.bin and roms/r27v802d-34.lsi2…");
     bundled = await Promise.all([
       fetchArray("roms/hcd62121.bin"),
       fetchArray("roms/r27v802d-34.lsi2"),
@@ -557,7 +649,7 @@ async function boot() {
   }
   if (bundled) {
     try {
-      start(bundled[0], bundled[1], "roms/ directory");
+      start(bundled[0], bundled[1]);
       return;
     } catch (e) {
       setStatus(`The ROMs in roms/ are not valid: ${e.message}`, true);
@@ -569,13 +661,14 @@ async function boot() {
     const cpu = await idbGet("cpu");
     const main = await idbGet("main");
     if (cpu && main) {
-      start(new Uint8Array(cpu), new Uint8Array(main), "saved in this browser");
+      start(new Uint8Array(cpu), new Uint8Array(main));
       return;
     }
   } catch {
     /* IndexedDB may be unavailable */
   }
 
+  showSetup();
   setStatus("Choose your CPU ROM (32 KB) and calculator ROM (512 KB or 1 MB).");
 }
 

@@ -2,50 +2,82 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e13">
   <title>hcd62121 — CFX-9850 emulator</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="toolbar">
-      <h1>hcd62121 <span>CFX-9850G / GB Plus</span></h1>
-      <div class="roms">
-        <label>CPU ROM
-          <input id="cpu-rom" type="file" accept=".bin,.rom">
-        </label>
-        <label>Calculator ROM
-          <input id="main-rom" type="file" accept=".bin,.lsi2,.rom">
-        </label>
-        <button id="reset" type="button" disabled>Reset</button>
-        <button id="clear" type="button" title="Forget the ROMs saved in this browser">Forget ROMs</button>
+  <main class="calculator">
+    <header class="screen-bar">
+      <span id="model" class="model">CFX-9850GB Plus</span>
+      <div class="bar-controls">
         <label class="switch" title="Edit mode: letters and Space auto-press ALPHA">
           <input id="edit-toggle" type="checkbox">
           <span class="slider" aria-hidden="true"></span>
           <span class="switch-text">Edit</span>
         </label>
+        <button id="menu-button" class="icon-button" type="button"
+                aria-label="ROM and settings menu" title="ROM and settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <p id="status" class="status">Choose your CPU ROM (32 KB) and calculator ROM (512 KB or 1 MB).</p>
-
-    <section class="device">
-      <section class="screen-wrap">
-        <canvas id="lcd" width="128" height="64" aria-label="calculator screen"></canvas>
-      </section>
-
-      <section id="keypad" class="keypad" aria-label="calculator keypad"></section>
+    <section class="screen-wrap">
+      <canvas id="lcd" width="128" height="64" aria-label="calculator screen"></canvas>
     </section>
 
-    <footer class="help">
-      <p>Click the page, then use the keyboard. <b>Tab</b> = MENU, <b>Enter</b> = EXE,
-      <b>F9</b> or the <b>Edit</b> switch toggles edit mode. <b>Shift</b> makes
-      <code>^ * ( )</code>; <b>Alt</b> or <b>RightCtrl</b> = calculator SHIFT;
-      <b>CapsLock</b> = ALPHA.</p>
-      <p>ROMs are read from your computer and never uploaded; they are remembered
-      in this browser only. The calculator's ALPHA characters are uppercase.</p>
-    </footer>
+    <section id="keypad" class="keypad" aria-label="calculator keypad"></section>
   </main>
+
+  <section id="setup" class="setup">
+    <div id="dropzone" class="setup-card">
+      <h1>Load the calculator ROMs</h1>
+      <p class="lead">Drop both files here, or choose them below.</p>
+      <label class="field">CPU ROM <span class="hint">32 KB</span>
+        <input id="cpu-rom" type="file" accept=".bin,.rom">
+      </label>
+      <label class="field">Calculator ROM <span class="hint">512 KB or 1 MB</span>
+        <input id="main-rom" type="file" accept=".bin,.lsi2,.rom">
+      </label>
+      <p id="status" class="status" hidden></p>
+      <p class="fine">The ROMs are read from your computer and never uploaded;
+      they stay in this browser.</p>
+      <button id="setup-close" class="link-button" type="button">Back to calculator</button>
+    </div>
+  </section>
+
+  <dialog id="menu" class="menu">
+    <div class="menu-head">
+      <h2>ROMs &amp; settings</h2>
+      <button id="menu-close" class="icon-button" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="menu-body">
+      <div class="actions">
+        <button id="choose" type="button">Choose ROMs…</button>
+        <button id="reset" type="button" disabled>Reset</button>
+        <button id="clear" type="button" title="Forget the ROMs saved in this browser">Forget ROMs</button>
+      </div>
+
+      <details class="help">
+        <summary>Keyboard &amp; notes</summary>
+        <p><b>Tab</b> = MENU, <b>Enter</b> = EXE, <b>F9</b> or the <b>Edit</b>
+        switch toggles edit mode. <b>Shift</b> makes <code>^ * ( )</code>;
+        <b>Alt</b> or <b>RightCtrl</b> = calculator SHIFT; <b>CapsLock</b> = ALPHA.</p>
+        <p>ROMs are read from your computer and never uploaded; they are
+        remembered in this browser only. The calculator's ALPHA characters are
+        uppercase.</p>
+        <p>If <code>roms/</code> is present next to the page, it is used
+        automatically.</p>
+      </details>
+    </div>
+  </dialog>
+
   <script type="module" src="main.js"></script>
 </body>
 </html>
